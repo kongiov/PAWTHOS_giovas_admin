@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthos - Σύνδεση</title>
+    <link rel="stylesheet" href="loginStyle.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <img src = "pawthos-logo-png.png" alt="logo">
+                <span class="logo-text">PawThos</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html" >Αρχική</a></li>
+                <li><a href="announcements.html">Ανακοινώσεις</a></li>
+                <li><a href="organizations.html">Οργανισμοί</a></li>
+                <li><a href="shop.html" >e-Shop</a></li>
+                <li><a href="login.html" class="active">Σύνδεση</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="login-container">
+        <div class="login-box">
+            <!-- User Type Toggle -->
+            <div class="login-type-toggle">
+                <button class="toggle-btn active" id="userToggle" onclick="switchUserType('user')">
+                    <span>👤</span>
+                    <span>Χρήστης</span>
+                </button>
+                <button class="toggle-btn" id="shelterToggle" onclick="switchUserType('shelter')">
+                    <span>🏠</span>
+                    <span>Φιλοζωική</span>
+                </button>
+            </div>
+
+            <div class="login-header">
+                <div class="login-icon" id="loginIcon">🔐</div>
+                <h1 class="login-title" id="loginTitle">Καλώς ήρθατε</h1>
+                <p class="login-subtitle" id="loginSubtitle">Συνδεθείτε ως χρήστης</p>
+            </div>
+
+            <!-- Auth Mode Toggle (Login/Register) -->
+            <div class="auth-mode-toggle">
+                <span id="authModeText">Δεν έχετε λογαριασμό; </span>
+                <a class="auth-mode-link" onclick="toggleAuthMode()" id="authModeLink">Εγγραφή</a>
+            </div>
+
+            <!-- Login/Register Form -->
+            <form id="authForm">
+                <!-- Name field (only for registration) -->
+                <div class="form-group" id="nameField" style="display: none;">
+                    <label for="name" id="nameLabel">Ονοματεπώνυμο</label>
+                    <input type="text" id="name" placeholder="Το όνομά σας">
+                </div>
+
+                <!-- Organization field (only for shelter registration) -->
+                <div class="form-group" id="orgField" style="display: none;">
+                    <label for="organization">Όνομα Οργανισμού</label>
+                    <input type="text" id="organization" placeholder="π.χ. Φιλοζωική Αθηνών">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Κωδικός</label>
+                    <input type="password" id="password" placeholder="••••••••" required minlength="6">
+                </div>
+
+                <!-- Confirm Password (only for registration) -->
+                <div class="form-group" id="confirmPasswordField" style="display: none;">
+                    <label for="confirmPassword">Επιβεβαίωση Κωδικού</label>
+                    <input type="password" id="confirmPassword" placeholder="••••••••" minlength="6">
+                </div>
+
+                <!-- Shelter Info (only for shelter login/register) -->
+                <div class="shelter-info" id="shelterInfo" style="display: none;">
+                    <strong>📋 Σημείωση:</strong> Οι φιλοζωικοί οργανισμοί μπορούν να δημοσιεύουν ανακοινώσεις και να διαχειρίζονται υιοθεσίες.
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn">Σύνδεση</button>
+
+                <div class="divider">
+                    <span>ή</span>
+                </div>
+
+                <button type="button" class="btn btn-secondary" onclick="guestLogin()">
+                    Συνέχεια ως Επισκέπτης
+                </button>
+
+                <div class="demo-info">
+                    <div class="demo-info-title">ℹ️ Demo Έκδοση</div>
+                    <p>Εισάγετε οποιοδήποτε email και κωδικό τουλάχιστον 6 χαρακτήρων για να δοκιμάσετε την πλατφόρμα.</p>
+                </div>
+            </form>
+
+            <!-- User Profile (hidden by default) -->
+            <div id="userProfile" style="display: none;">
+                <div class="user-info">
+                    <div class="user-avatar" id="profileAvatar">👤</div>
+                    <div class="user-email" id="displayEmail"></div>
+                    <div class="user-name" id="displayName">Συνδεδεμένος Χρήστης</div>
+                </div>
+
+                <button class="btn btn-primary" onclick="window.location.href='index.html'">
+                    Πίσω στην Αρχική
+                </button>
+
+                <button class="btn btn-secondary" onclick="logout()">
+                    Αποσύνδεση
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Pawthos. Φτιαγμένο με ❤️ για τα ζώα.</p>
+    </footer>
+
+    <script>
+        let currentUserType = 'user'; // 'user' or 'shelter'
+        let currentAuthMode = 'login'; // 'login' or 'register'
+
+        // Check if user is already logged in
+        const currentUser = JSON.parse(localStorage.getItem('animalAidUser') || 'null');
+
+        if (currentUser) {
+            showProfile(currentUser);
+        }
+
+        // Switch between user and shelter
+        function switchUserType(type) {
+            currentUserType = type;
+            
+            // Update toggle buttons
+            document.getElementById('userToggle').classList.toggle('active', type === 'user');
+            document.getElementById('shelterToggle').classList.toggle('active', type === 'shelter');
+            
+            // Update header
+            if (type === 'shelter') {
+                document.getElementById('loginIcon').textContent = '🏠';
+                document.getElementById('loginTitle').textContent = 'Φιλοζωική Οργάνωση';
+                document.getElementById('loginSubtitle').textContent = 'Συνδεθείτε ως οργανισμός';
+                document.getElementById('shelterInfo').style.display = 'block';
+                document.getElementById('nameLabel').textContent = 'Όνομα Υπεύθυνου';
+            } else {
+                document.getElementById('loginIcon').textContent = '🔐';
+                document.getElementById('loginTitle').textContent = 'Καλώς ήρθατε';
+                document.getElementById('loginSubtitle').textContent = 'Συνδεθείτε ως χρήστης';
+                document.getElementById('shelterInfo').style.display = 'none';
+                document.getElementById('nameLabel').textContent = 'Ονοματεπώνυμο';
+            }
+
+            // Update organization field visibility
+            if (currentAuthMode === 'register' && type === 'shelter') {
+                document.getElementById('orgField').style.display = 'block';
+            } else {
+                document.getElementById('orgField').style.display = 'none';
+            }
+        }
+
+        // Toggle between login and register
+        function toggleAuthMode() {
+            currentAuthMode = currentAuthMode === 'login' ? 'register' : 'login';
+            
+            if (currentAuthMode === 'register') {
+                // Show registration fields
+                document.getElementById('nameField').style.display = 'block';
+                document.getElementById('confirmPasswordField').style.display = 'block';
+                document.getElementById('submitBtn').textContent = 'Εγγραφή';
+                document.getElementById('authModeText').textContent = 'Έχετε ήδη λογαριασμό; ';
+                document.getElementById('authModeLink').textContent = 'Σύνδεση';
+                
+                // Show org field if shelter type
+                if (currentUserType === 'shelter') {
+                    document.getElementById('orgField').style.display = 'block';
+                }
+            } else {
+                // Show login fields
+                document.getElementById('nameField').style.display = 'none';
+                document.getElementById('confirmPasswordField').style.display = 'none';
+                document.getElementById('orgField').style.display = 'none';
+                document.getElementById('submitBtn').textContent = 'Σύνδεση';
+                document.getElementById('authModeText').textContent = 'Δεν έχετε λογαριασμό; ';
+                document.getElementById('authModeLink').textContent = 'Εγγραφή';
+            }
+        }
+
+        // Form submission
+        document.getElementById('authForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            const organization = document.getElementById('organization').value;
+
+            // Validation
+            if (password.length < 6) {
+                alert('⚠️ Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.');
+                return;
+            }
+
+            if (currentAuthMode === 'register') {
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (password !== confirmPassword) {
+                    alert('⚠️ Οι κωδικοί δεν ταιριάζουν!');
+                    return;
+                }
+
+                if (!name) {
+                    alert('⚠️ Παρακαλώ εισάγετε το όνομά σας.');
+                    return;
+                }
+
+                if (currentUserType === 'shelter' && !organization) {
+                    alert('⚠️ Παρακαλώ εισάγετε το όνομα του οργανισμού.');
+                    return;
+                }
+
+                // Registration
+                const user = {
+                    email: email,
+                    name: name,
+                    organization: currentUserType === 'shelter' ? organization : null,
+                    userType: currentUserType,
+                    registrationDate: new Date().toISOString(),
+                    isGuest: false
+                };
+
+                localStorage.setItem('animalAidUser', JSON.stringify(user));
+
+                alert(`✅ Εγγραφήκατε επιτυχώς!\n\nΚαλώς ήρθατε, ${name}!${currentUserType === 'shelter' ? '\n\nΜπορείτε τώρα να διαχειριστείτε τις ανακοινώσεις σας.' : ''}`);
+
+                showProfile(user);
+            } else {
+                // Login
+                const user = {
+                    email: email,
+                    userType: currentUserType,
+                    loginDate: new Date().toISOString(),
+                    isGuest: false
+                };
+
+                localStorage.setItem('animalAidUser', JSON.stringify(user));
+
+                alert(`✅ Συνδεθήκατε επιτυχώς!${currentUserType === 'shelter' ? '\n\n(Συνδεθήκατε ως οργανισμός)' : ''}`);
+
+                showProfile(user);
+            }
+        });
+
+        // Guest login
+        function guestLogin() {
+            const user = {
+                email: 'guest@animalaid.demo',
+                userType: 'user',
+                loginDate: new Date().toISOString(),
+                isGuest: true
+            };
+
+            localStorage.setItem('animalAidUser', JSON.stringify(user));
+
+            alert('✅ Συνδεθήκατε ως επισκέπτης!');
+            
+            // In real app, redirect to homepage
+            showProfile(user);
+        }
+
+        // Show profile
+        function showProfile(user) {
+            document.getElementById('authForm').style.display = 'none';
+            document.querySelector('.auth-mode-toggle').style.display = 'none';
+            document.querySelector('.login-type-toggle').style.display = 'none';
+            document.getElementById('userProfile').style.display = 'block';
+            
+            // Update profile display
+            document.getElementById('displayEmail').textContent = user.email;
+            
+            if (user.userType === 'shelter') {
+                document.getElementById('profileAvatar').textContent = '🏠';
+                document.getElementById('displayName').textContent = user.organization || 'Φιλοζωική Οργάνωση';
+            } else if (user.isGuest) {
+                document.getElementById('profileAvatar').textContent = '👤';
+                document.getElementById('displayName').textContent = 'Επισκέπτης';
+            } else {
+                document.getElementById('profileAvatar').textContent = '👤';
+                document.getElementById('displayName').textContent = user.name || 'Συνδεδεμένος Χρήστης';
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('animalAidUser');
+            alert('👋 Αποσυνδεθήκατε επιτυχώς!');
+            location.reload();
+        }
+
+      let lastScrollTop = 0;
+      const header = document.querySelector('header');
+    
+      window.addEventListener('scroll', () => {
+        if (window.innerWidth > 768) {
+          header.classList.remove('header-hidden');
+          return;
+        }
+    
+        let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        if (scrollTop > lastScrollTop && scrollTop > 50) {
+          header.classList.add('header-hidden');
+        } else {
+          header.classList.remove('header-hidden');
+        }
+        
+        lastScrollTop = Math.max(0, scrollTop); 
+      });
+    </script>
+</html>

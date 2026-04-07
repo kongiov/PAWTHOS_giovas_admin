@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthos - Ανακοινώσεις Αναγκών</title>
+    <link rel="stylesheet" href="announcementsStyle.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <img src = "pawthos-logo-png.png" alt="logo">
+                <span class="logo-text">PawThos</span>
+            </div>    
+            <ul class="nav-links">
+                <li><a href="index.html">Αρχική</a></li>
+                <li><a href="announcements.html" class="active">Ανακοινώσεις</a></li>
+                <li><a href="organizations.html">Οργανισμοί</a></li>
+                <li><a href="shop.html">e-Shop</a></li>
+                <li><a href="login.html">Σύνδεση</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>📢 Ανακοινώσεις Αναγκών</h1>
+
+        <div class="content-grid">
+            <div class="form-section">
+                <h2>Ανάρτηση Νέας Ανάγκης</h2>
+                <form id="needForm">
+                    <div class="form-group">
+                        <label for="title">Τίτλος Ανάγκης *</label>
+                        <input type="text" id="title" required placeholder="π.χ. Επείγον: Χειρουργείο για τον Μάξιμο">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Κατηγορία *</label>
+                        <select id="category" required>
+                            <option value="">Επιλέξτε κατηγορία</option>
+                            <option value="medical">🏥 Ιατρική Φροντίδα</option>
+                            <option value="food">🍖 Τροφή</option>
+                            <option value="shelter">🏠 Στέγαση</option>
+                            <option value="other">📦 Άλλο</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organization">Οργανισμός</label>
+                        <input type="text" id="organization" placeholder="π.χ. Φιλοζωικός Αθήνας">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Περιγραφή *</label>
+                        <textarea id="description" required placeholder="Περιγράψτε την ανάγκη και πώς θα βοηθήσουν οι δωρεές..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="target">Στόχος Συλλογής (€)</label>
+                        <input type="number" id="target" min="0" placeholder="π.χ. 500">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Δημοσίευση Ανάγκης</button>
+                </form>
+            </div>
+
+            <div>
+                <h2 style="margin-bottom: 1.5rem;">Τρέχουσες Ανάγκες</h2>
+                <div id="announcementsList" class="announcements-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>Δεν υπάρχουν ακόμα ανακοινώσεις. Δημιουργήστε την πρώτη!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Pawthos. Φτιαγμένο με ❤️ για τα ζώα.</p>
+    </footer>
+
+    <script>
+        // Initialize announcements from localStorage
+        let announcements = JSON.parse(localStorage.getItem('animalAidAnnouncements') || '[]');
+
+        // Category config
+        const categoryConfig = {
+            medical: { icon: '🏥', label: 'Ιατρική Φροντίδα', class: 'category-medical' },
+            food: { icon: '🍖', label: 'Τροφή', class: 'category-food' },
+            shelter: { icon: '🏠', label: 'Στέγαση', class: 'category-shelter' },
+            other: { icon: '📦', label: 'Άλλο', class: 'category-other' }
+        };
+
+        // Form submission
+        document.getElementById('needForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newAnnouncement = {
+                id: Date.now(),
+                title: document.getElementById('title').value,
+                category: document.getElementById('category').value,
+                organization: document.getElementById('organization').value || 'Ανώνυμος Οργανισμός',
+                description: document.getElementById('description').value,
+                target: parseFloat(document.getElementById('target').value) || 0,
+                raised: 0,
+                date: new Date().toLocaleDateString('el-GR'),
+                timestamp: Date.now()
+            };
+
+            announcements.unshift(newAnnouncement);
+            localStorage.setItem('animalAidAnnouncements', JSON.stringify(announcements));
+
+            // Reset form
+            e.target.reset();
+
+            // Show success message
+            alert('✅ Η ανάγκη δημοσιεύτηκε επιτυχώς!');
+
+            // Render announcements
+            renderAnnouncements();
+        });
+
+        // Render announcements
+        function renderAnnouncements() {
+            const container = document.getElementById('announcementsList');
+
+            if (announcements.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>Δεν υπάρχουν ακόμα ανακοινώσεις. Δημιουργήστε την πρώτη!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = announcements.map(ann => {
+                const category = categoryConfig[ann.category];
+                const progress = ann.target > 0 ? Math.min((ann.raised / ann.target) * 100, 100) : 0;
+
+                return `
+                    <div class="announcement-card">
+                        <div class="announcement-header">
+                            <h3 class="announcement-title">${ann.title}</h3>
+                            <span class="category-badge ${category.class}">
+                                ${category.icon} ${category.label}
+                            </span>
+                        </div>
+
+                        <div class="announcement-meta">
+                            <span>🏢 ${ann.organization}</span>
+                            <span>📅 ${ann.date}</span>
+                        </div>
+
+                        <p class="announcement-description">${ann.description}</p>
+
+                        <div class="announcement-footer">
+                            <div class="progress-container">
+                                <div class="progress-info">
+                                    <span>${ann.raised.toFixed(2)}€ / ${ann.target.toFixed(2)}€</span>
+                                    <span>${progress.toFixed(0)}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progress}%"></div>
+                                </div>
+                            </div>
+                            <a href="organizations.html" class="btn btn-success">Στήριξη</a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initial render
+        renderAnnouncements();
+
+        // Add some demo data if empty
+        if (announcements.length === 0) {
+            const demoAnnouncements = [
+                {
+                    id: 1,
+                    title: 'Επείγον Χειρουργείο για τον Μπάμπη',
+                    category: 'medical',
+                    organization: 'Φιλοζωικό Σωματείο Νίκαιας-Κερατσινίου',
+                    description: 'Ο Μπάμπης είναι ένα αδέσποτο σκυλάκι που βρέθηκε τραυματισμένο στον δρόμο. Χρειάζεται άμεσα χειρουργείο στο πόδι του. Κάθε ευρώ μετράει για τη σωτηρία του!',
+                    target: 800,
+                    raised: 320,
+                    date: new Date().toLocaleDateString('el-GR'),
+                    timestamp: Date.now()
+                },
+                {
+                    id: 2,
+                    title: 'Τροφή για 50 γατάκια',
+                    category: 'food',
+                    organization: 'Αγάπη για τα Ζώα',
+                    description: 'Το καταφύγιό μας φιλοξενεί 50 γατάκια που χρειάζονται καθημερινή τροφή. Η βοήθειά σας θα εξασφαλίσει ότι κανένα δεν θα μείνει πεινασμένο.',
+                    target: 300,
+                    raised: 180,
+                    date: new Date().toLocaleDateString('el-GR'),
+                    timestamp: Date.now() - 86400000
+                },
+                {
+                    id: 3,
+                    title: 'Νέο καταφύγιο για αδέσποτα',
+                    category: 'shelter',
+                    organization: 'Σκυλίσιο Παράδεισος',
+                    description: 'Χτίζουμε ένα νέο καταφύγιο για να φιλοξενήσουμε περισσότερα αδέσποτα ζώα με αξιοπρέπεια. Χρειαζόμαστε υλικά και εργατικά για την ολοκλήρωση.',
+                    target: 5000,
+                    raised: 1250,
+                    date: new Date().toLocaleDateString('el-GR'),
+                    timestamp: Date.now() - 172800000
+                }
+            ];
+
+            announcements = demoAnnouncements;
+            localStorage.setItem('animalAidAnnouncements', JSON.stringify(announcements));
+            renderAnnouncements();
+        }
+
+      let lastScrollTop = 0;
+      const header = document.querySelector('header');
+    
+      window.addEventListener('scroll', () => {
+        if (window.innerWidth > 768) {
+          header.classList.remove('header-hidden');
+          return;
+        }
+    
+        let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        if (scrollTop > lastScrollTop && scrollTop > 50) {
+          header.classList.add('header-hidden');
+        } else {
+          header.classList.remove('header-hidden');
+        }
+        
+        lastScrollTop = Math.max(0, scrollTop); 
+  });
+    </script>
+</body>
+</html>

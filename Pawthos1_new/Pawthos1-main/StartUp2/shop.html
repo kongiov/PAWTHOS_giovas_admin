@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawThos - e-Shop Υποστήριξης</title>
+    <link rel="stylesheet" href="shopStyle.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <img src = "pawthos-logo-png.png" alt="logo">
+                <span class="logo-text">PawThos</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Αρχική</a></li>
+                <li><a href="announcements.html">Ανακοινώσεις</a></li>
+                <li><a href="organizations.html">Οργανισμοί</a></li>
+                <li><a href="shop.html" class="active">e-Shop</a></li>
+                <li><a href="login.html">Σύνδεση</a></li>
+                <li>
+                    <div class="cart-icon" onclick="toggleCart()">
+                        🛒
+                        <span id="cartBadge" class="cart-badge" style="display: none;">0</span>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>🛍️ e-Shop Υποστήριξης</h1>
+        <p class="subtitle">Αγοράστε προϊόντα που στηρίζουν απευθείας τα ζώα</p>
+
+        <div id="productsGrid" class="products-grid"></div>
+    </main>
+
+    <!-- Cart Overlay -->
+    <div id="cartOverlay" class="cart-overlay" onclick="toggleCart()"></div>
+
+    <!-- Cart Sidebar -->
+    <div id="cartSidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h2 class="cart-title">🛒 Καλάθι</h2>
+            <button class="close-cart" onclick="toggleCart()">×</button>
+        </div>
+
+        <div id="cartItems" class="cart-items">
+            <div class="empty-cart">
+                <div class="empty-cart-icon">🛒</div>
+                <p>Το καλάθι σας είναι άδειο</p>
+            </div>
+        </div>
+
+        <div id="cartFooter" class="cart-footer" style="display: none;">
+            <div class="cart-total">
+                <span>Σύνολο:</span>
+                <span id="cartTotal" class="cart-total-amount">0.00€</span>
+            </div>
+            <button class="btn btn-success" style="width: 100%;" onclick="checkout()">
+                Ολοκλήρωση Αγοράς
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 PawThos. Φτιαγμένο με ❤️ για τα ζώα.</p>
+    </footer>
+
+    <script>
+        const products = [
+            {
+                id: 1,
+                name: 'Τροφή Σκύλου (10kg)',
+                icon: '🍖',
+                description: 'Premium ξηρά τροφή για ενήλικες σκύλους. Καλύπτει τις διατροφικές ανάγκες για 1 μήνα.',
+                price: 35.00
+            },
+            {
+                id: 2,
+                name: 'Τροφή Γάτας (5kg)',
+                icon: '🐟',
+                description: 'Ισορροπημένη διατροφή για γάτες όλων των ηλικιών με πρωτεΐνες υψηλής ποιότητας.',
+                price: 25.00
+            },
+            {
+                id: 3,
+                name: 'Εμβολιασμός',
+                icon: '💉',
+                description: 'Πλήρης εμβολιασμός για σκύλο ή γάτα, προστασία από σοβαρές ασθένειες.',
+                price: 50.00
+            },
+            {
+                id: 4,
+                name: 'Στείρωση Θηλυκού',
+                icon: '🏥',
+                description: 'Χειρουργική στείρωση θηλυκού ζώου, συμπεριλαμβάνει εξέταση και φροντίδα.',
+                price: 120.00
+            },
+            {
+                id: 5,
+                name: 'Στείρωση Αρσενικού',
+                icon: '⚕️',
+                description: 'Ευνουχισμός αρσενικού ζώου με ασφάλεια και επαγγελματισμό.',
+                price: 80.00
+            },
+            {
+                id: 6,
+                name: 'Αντιπαρασιτικό Πακέτο',
+                icon: '🦟',
+                description: 'Πλήρης προστασία από εσωτερικά και εξωτερικά παράσιτα για 3 μήνες.',
+                price: 30.00
+            },
+            {
+                id: 7,
+                name: 'Κλουβί Μεταφοράς',
+                icon: '🧳',
+                description: 'Ασφαλές κλουβί μεταφοράς για επισκέψεις στον κτηνίατρο και ταξίδια.',
+                price: 45.00
+            },
+            {
+                id: 8,
+                name: 'Χειμερινά Παλτό (5 τεμ.)',
+                icon: '🧥',
+                description: 'Ζεστά παλτάκια για αδέσποτα που χρειάζονται προστασία από το κρύο.',
+                price: 60.00
+            },
+            {
+                id: 9,
+                name: 'Κρεβάτι & Κουβέρτες',
+                icon: '🛏️',
+                description: 'Άνετο κρεβάτι με θερμές κουβέρτες για τα ζώα του καταφυγίου.',
+                price: 40.00
+            }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('animalAidCart') || '[]');
+
+        // Render products
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-image">${product.icon}</div>
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-footer">
+                            <div class="product-price">${product.price.toFixed(2)}€</div>
+                            <button class="btn btn-primary" onclick="addToCart(${product.id})">
+                                Προσθήκη
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            cart.push({
+                id: Date.now(),
+                productId: product.id,
+                name: product.name,
+                icon: product.icon,
+                price: product.price
+            });
+
+            localStorage.setItem('animalAidCart', JSON.stringify(cart));
+            updateCartUI();
+
+            // Show feedback
+            const cartIcon = document.querySelector('.cart-icon');
+            cartIcon.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+                cartIcon.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        // Remove from cart
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            localStorage.setItem('animalAidCart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        // Update cart UI
+        function updateCartUI() {
+            const badge = document.getElementById('cartBadge');
+            const itemsContainer = document.getElementById('cartItems');
+            const footer = document.getElementById('cartFooter');
+            const totalElement = document.getElementById('cartTotal');
+
+            // Update badge
+            if (cart.length > 0) {
+                badge.style.display = 'flex';
+                badge.textContent = cart.length;
+            } else {
+                badge.style.display = 'none';
+            }
+
+            // Update cart items
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <p>Το καλάθι σας είναι άδειο</p>
+                    </div>
+                `;
+                footer.style.display = 'none';
+            } else {
+                itemsContainer.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <div class="cart-item-icon">${item.icon}</div>
+                        <div class="cart-item-details">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">${item.price.toFixed(2)}€</div>
+                        </div>
+                        <button class="cart-item-remove" onclick="removeFromCart(${item.id})">
+                            🗑️
+                        </button>
+                    </div>
+                `).join('');
+
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                totalElement.textContent = total.toFixed(2) + '€';
+                footer.style.display = 'block';
+            }
+        }
+
+        // Toggle cart
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('cartOverlay');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // Checkout
+        function checkout() {
+            if (cart.length === 0) return;
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            alert(`✅ Ευχαριστούμε για την αγορά σας!\n\nΣύνολο: ${total.toFixed(2)}€\n\nΤα προϊόντα θα παραδοθούν απευθείας στον οργανισμό που τα χρειάζεται!\n\n(Αυτή είναι μια demo έκδοση - καμία πραγματική συναλλαγή δεν έγινε)`);
+
+            // Clear cart
+            cart = [];
+            localStorage.setItem('animalAidCart', JSON.stringify(cart));
+            updateCartUI();
+            toggleCart();
+        }
+
+        // Initialize
+        renderProducts();
+        updateCartUI();
+
+      let lastScrollTop = 0;
+      const header = document.querySelector('header');
+    
+      window.addEventListener('scroll', () => {
+        if (window.innerWidth > 768) {
+          header.classList.remove('header-hidden');
+          return;
+        }
+    
+        let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        if (scrollTop > lastScrollTop && scrollTop > 50) {
+          header.classList.add('header-hidden');
+        } else {
+          header.classList.remove('header-hidden');
+        }
+        
+        lastScrollTop = Math.max(0, scrollTop); 
+      });
+    </script>
+</body>
+</html>

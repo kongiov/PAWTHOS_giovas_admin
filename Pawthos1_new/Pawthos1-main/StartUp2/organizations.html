@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pawthos — Οργανισμοί</title>
+  <link rel="stylesheet" href="organizationsStyle.css">
+    
+</head>
+<body>
+  <header>
+        <nav>
+            <div class="logo">
+                <img src = "pawthos-logo-png.png" alt="logo">
+                <span class="logo-text">PawThos</span>
+            </div>    
+            <ul class="nav-links">
+                <li><a href="index.html">Αρχική</a></li>
+                <li><a href="announcements.html">Ανακοινώσεις</a></li>
+                <li><a href="organizations.html"class="active">Οργανισμοί</a></li>
+                <li><a href="shop.html">e-Shop</a></li>
+                <li><a href="login.html">Σύνδεση</a></li>
+            </ul>
+        </nav>
+    </header>
+
+  <main class="container">
+    <div class="page-title">
+      <span style="font-size:22px">🏢</span><h1>Φιλοζωικοί Οργανισμοί</h1>
+    </div>
+
+    <section class="org-grid">
+      <!-- Φιλοζωική Ένωση Ηλιούπολης -->
+      <article class="org-card" data-org="Φιλοζωική Ένωση Ηλιούπολης" data-images='[
+        "IMG_5616.jpeg"
+      ]'>
+        <div class="org-media">
+          <img class="layer base" src="IMG_5616.jpeg" alt=" Φιλοζωική Ένωση Ηλιούπολης">
+          <img class="layer top" src="" alt="">
+        </div>
+        <div class="org-body">
+          <div class="org-head">
+            <div class="org-name">Φιλοζωική Ένωση Ηλιούπολης</div>
+            <div class="org-meta">📍 Ηλιούπολη, Αττική • 25+ έτη δράσης</div>
+          </div>
+          <div class="tags">
+            <span class="tag">Διάσωση</span><span class="tag">Θεραπείες</span><span class="tag">Υιοθεσίες</span>
+          </div>
+          <div class="announce">
+            <small>Τελευταία ανακοίνωση</small>
+            <div class="announce-text">Φόρτωση…</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="announcements.html">Ανακοινώσεις</a>
+            <a class="btn btn-accent" href="#donate">Κάνε Δωρεά</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Φιλοζωικό Σωματείο Νίκαιας-Κερατσινίου -->
+      <article class="org-card" data-org="Φιλοζωικό Σωματείο Νίκαιας-Κερατσινίου" data-images='[
+      "image0.jpeg", "image0_1.jpeg", "image1.jpeg", "image2.jpeg"
+      ]'>
+        <div class="org-media">
+          <img class="layer base" src="image0.jpeg" alt="Σκύλος — Φιλοζωικό Σωματείο Νίκαιας-Κερατσινίου">
+          <img class="layer top" src="" alt="">
+        </div>
+        <div class="org-body">
+          <div class="org-head">
+            <div class="org-name">Φιλοζωικό Σωματείο Νίκαιας-Κερατσινίου</div>
+            <div class="org-meta">📍 Νίκαια-Κερατσίνι, Αττική</div>
+          </div>
+          <div class="tags">
+            <span class="tag">Στείρωση</span><span class="tag">Υιοθεσίες</span>
+          </div>
+          <div class="announce">
+            <small>Τελευταία ανακοίνωση</small>
+            <div class="announce-text">Φόρτωση…</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="announcements.html">Ανακοινώσεις</a>
+            <a class="btn btn-accent" href="#donate">Κάνε Δωρεά</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Φιλοζωική Μαρκοπούλου - Πόρτο Ράφτη -->
+      <article class="org-card" data-org="Φιλοζωική Μαρκοπούλου - Πόρτο Ράφτη" data-images='["MARK.jpg"
+        
+      ]'>
+        <div class="org-media">
+          <img class="layer base" src="MARK.jpg" alt="Φιλοζωική Μαρκοπούλου - Πόρτο Ράφτη">
+          <img class="layer top" src="MARK.jpg  " alt="">
+        </div>
+        <div class="org-body">
+          <div class="org-head">
+            <div class="org-name">Φιλοζωική Μαρκοπούλου - Πόρτο Ράφτη</div>
+            <div class="org-meta">📍  Πόρτο Ράφτη</div>
+          </div>
+          <div class="tags">
+            <span class="tag">Διάσωση</span><span class="tag">Περίθαλψη</span><span class="tag">Φροντίδα</span>
+          </div>
+          <div class="announce">
+            <small>Τελευταία ανακοίνωση</small>
+            <div class="announce-text">Φόρτωση…</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn" href="announcements.html">Ανακοινώσεις</a>
+            <a class="btn btn-accent" href="#donate">Κάνε Δωρεά</a>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer>
+        <p>&copy; 2025 PawThos. Φτιαγμένο με ❤️ για τα ζώα.</p>
+    </footer>
+
+  <script>
+    // === Τελευταία ανακοίνωση από localStorage (αν υπάρχει) ===
+    function findLatest(orgName){
+      const keys = ['animalAidAnnouncements','announcements'];
+      for(const k of keys){
+        const raw = localStorage.getItem(k);
+        if(!raw) continue;
+        try{
+          const arr = JSON.parse(raw);
+          if(Array.isArray(arr)){
+            const filtered = arr.filter(x=>{
+              const o = (x.org || x.organization || '').toString().trim();
+              return o && orgName && o.includes(orgName);
+            }).sort((a,b)=> new Date(b.createdAt||b.date||0) - new Date(a.createdAt||a.date||0));
+            if(filtered[0]) return (filtered[0].title || filtered[0].description || 'Νέα ενημέρωση') + '';
+          }
+        }catch(_){}
+      }
+      return 'Δεν υπάρχουν ακόμη ανακοινώσεις.';
+    }
+
+    // === Crossfade Slideshow ανά οργανισμό ===
+    function initSlides(card){
+      const media = card.querySelector('.org-media');
+      const base = media.querySelector('.layer.base');
+      const top  = media.querySelector('.layer.top');
+      let imgs = [];
+      try{ imgs = JSON.parse(card.dataset.images || '[]'); }catch(_){}
+      if(!imgs.length) return;
+
+      // Βάλε την επόμενη εικόνα στο top layer και κάνε fade
+      let idx = 0;
+      function next(){
+        idx = (idx + 1) % imgs.length;
+        top.src = imgs[idx];
+        // crossfade: εμφανίζουμε το top, μετά αντιστρέφουμε
+        top.classList.add('show');
+        setTimeout(()=>{
+          // αντέγραψε στο base & κρύψε το top για την επόμενη
+          base.src = top.src;
+          top.classList.remove('show');
+        }, 900); // ίδιο με CSS transition
+      }
+      // αρχικοποίηση – base έχει ήδη την 1η. top παίρνει τη 2η
+      if(imgs.length > 1){ top.src = imgs[1]; }
+      setInterval(next, 4000); // κάθε 4s
+    }
+
+    // Εφαρμογή σε όλα τα cards & φόρτωση τελευταίας ανακοίνωσης
+    document.querySelectorAll('.org-card').forEach(card=>{
+      const name = card.dataset.org;
+      card.querySelector('.announce-text').textContent = findLatest(name);
+      initSlides(card);
+    });
+
+      let lastScrollTop = 0;
+      const header = document.querySelector('header');
+    
+      window.addEventListener('scroll', () => {
+        if (window.innerWidth > 768) {
+          header.classList.remove('header-hidden');
+          return;
+        }
+    
+        let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        if (scrollTop > lastScrollTop && scrollTop > 50) {
+          header.classList.add('header-hidden');
+        } else {
+          header.classList.remove('header-hidden');
+        }
+        
+        lastScrollTop = Math.max(0, scrollTop); 
+      });  </script>
+</body>
+</html>
